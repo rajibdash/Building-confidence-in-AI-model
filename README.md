@@ -14,6 +14,13 @@ Any possible outage scenario by unoptimized AI Models if __increase AI workload_
 
 Exceeding Fronthaul capacity or rate boundary. 
 
+Whether AI models associated with AI-Native RAN runs on GPUs or custom E/// silicon SoCs? 
+* So, the choice of underlying chip platform affects the cost, power consumption, and deployment complexity of AI-RAN solutions.
+  GPUs are powerful but expensive and energy-hungry. Custom silicon SoCs can be optimized for specific RAN tasks, potentially
+  delivering better total cost of ownership. The choice also impacts vendor dependency and future flexibility.
+  * What if increased network traffic demands more computing in future, suppose in between 2030-2035?
+
+
 As per my understanding, building confidence in AI models for 6G RAN nodes spans three primary technical pillars: 
 * Confidence calibration and uncertainty quantification, 
 * Explainable AI (XAI) for black-box transparency, and 
