@@ -819,3 +819,10 @@ tests/             Model smoke-test scripts
 ```
 
 The `README.md` and `LICENSE` remain at the repository root.
+
+## Synthetic early-HARQ model
+
+A trained and temperature-scaled **synthetic demonstration**, its dataset,
+evaluation results, and reproducibility instructions are described in
+[Synthetic early-HARQ training and calibration](docs/synthetic-harq-model.md).
+It is not validated for live-network use.
