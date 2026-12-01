@@ -1,0 +1,492 @@
+{
+  "purpose": "Synthetic demonstration only; not validated for real networks.",
+  "feature_order": [
+    "post_eq_sinr_db",
+    "llr_mean",
+    "llr_variance",
+    "cqi",
+    "mcs",
+    "rv_index",
+    "doppler_hz",
+    "early_iteration_syndrome"
+  ],
+  "label": "1 = synthetic ACK, 0 = synthetic NACK",
+  "split_seeds_and_sizes": {
+    "train": {
+      "seed": 1001,
+      "samples": 20000
+    },
+    "calibration": {
+      "seed": 1002,
+      "samples": 6000
+    },
+    "test": {
+      "seed": 1003,
+      "samples": 6000
+    }
+  },
+  "training": {
+    "seed": 2026,
+    "epochs": 20,
+    "batch_size": 256,
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "final_training_loss": 0.4912722110748291
+  },
+  "calibration": {
+    "method": "temperature scaling minimizing calibration-set NLL",
+    "temperature": 0.9923651516437532,
+    "uncalibrated": {
+      "samples": 6000,
+      "ack_labels": 2785,
+      "negative_log_likelihood": 0.49840398280949316,
+      "brier_score": 0.1645391856931316,
+      "expected_calibration_error_10_bins": 0.01615339947194521,
+      "accuracy_at_0_5": 0.7585,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 644,
+          "mean_probability": 0.06504701397001654,
+          "ack_frequency": 0.04658384993672371
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 829,
+          "mean_probability": 0.14821137045856558,
+          "ack_frequency": 0.1266586184501648
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 628,
+          "mean_probability": 0.24681060448557518,
+          "ack_frequency": 0.24522292613983154
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 573,
+          "mean_probability": 0.34892902411093873,
+          "ack_frequency": 0.34554973244667053
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 474,
+          "mean_probability": 0.4513013642083312,
+          "ack_frequency": 0.4303797483444214
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 456,
+          "mean_probability": 0.5491008296982441,
+          "ack_frequency": 0.5438596606254578
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 534,
+          "mean_probability": 0.6512990793287476,
+          "ack_frequency": 0.5917602777481079
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 706,
+          "mean_probability": 0.7504873412767865,
+          "ack_frequency": 0.7407932281494141
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 698,
+          "mean_probability": 0.8509405161262903,
+          "ack_frequency": 0.8323782086372375
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 458,
+          "mean_probability": 0.9294139480777464,
+          "ack_frequency": 0.9301310181617737
+        }
+      ],
+      "experimental_gating": {
+        "early_ack": 79,
+        "false_ack": 3,
+        "early_nack": 1473,
+        "false_nack": 135,
+        "fallback": 4448
+      }
+    },
+    "calibrated": {
+      "samples": 6000,
+      "ack_labels": 2785,
+      "negative_log_likelihood": 0.49839680227342426,
+      "brier_score": 0.16454595971654393,
+      "expected_calibration_error_10_bins": 0.01598700051954056,
+      "accuracy_at_0_5": 0.7585,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 661,
+          "mean_probability": 0.06475838380903759,
+          "ack_frequency": 0.04992435872554779
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 825,
+          "mean_probability": 0.14835360625652813,
+          "ack_frequency": 0.128484845161438
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 622,
+          "mean_probability": 0.2468047696109583,
+          "ack_frequency": 0.24276527762413025
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 567,
+          "mean_probability": 0.34853906963674913,
+          "ack_frequency": 0.3474426865577698
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 473,
+          "mean_probability": 0.45103998920408434,
+          "ack_frequency": 0.4312896430492401
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 453,
+          "mean_probability": 0.5491349135845788,
+          "ack_frequency": 0.5430463552474976
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 532,
+          "mean_probability": 0.6516338784582374,
+          "ack_frequency": 0.5902255773544312
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 703,
+          "mean_probability": 0.7511339601830086,
+          "ack_frequency": 0.7411095499992371
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 695,
+          "mean_probability": 0.8512470066688038,
+          "ack_frequency": 0.8302158117294312
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 469,
+          "mean_probability": 0.9299737639405129,
+          "ack_frequency": 0.9296375513076782
+        }
+      ],
+      "experimental_gating": {
+        "early_ack": 84,
+        "false_ack": 3,
+        "early_nack": 1486,
+        "false_nack": 139,
+        "fallback": 4430
+      }
+    }
+  },
+  "test": {
+    "uncalibrated": {
+      "samples": 6000,
+      "ack_labels": 2775,
+      "negative_log_likelihood": 0.48995506489730056,
+      "brier_score": 0.16154708614706806,
+      "expected_calibration_error_10_bins": 0.016739055969724605,
+      "accuracy_at_0_5": 0.7633333333333333,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 677,
+          "mean_probability": 0.06405867518008028,
+          "ack_frequency": 0.047267355024814606
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 845,
+          "mean_probability": 0.14695638930244234,
+          "ack_frequency": 0.11834319680929184
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 634,
+          "mean_probability": 0.24787753996272927,
+          "ack_frequency": 0.25236591696739197
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 525,
+          "mean_probability": 0.34837839976838175,
+          "ack_frequency": 0.3523809611797333
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 496,
+          "mean_probability": 0.4501619514823438,
+          "ack_frequency": 0.4213709533214569
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 483,
+          "mean_probability": 0.55229819885458,
+          "ack_frequency": 0.5362318754196167
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 534,
+          "mean_probability": 0.6520985547266099,
+          "ack_frequency": 0.6123595237731934
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 641,
+          "mean_probability": 0.7531448363126862,
+          "ack_frequency": 0.7457098364830017
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 748,
+          "mean_probability": 0.8510425380146869,
+          "ack_frequency": 0.8435828685760498
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 417,
+          "mean_probability": 0.9296527377621104,
+          "ack_frequency": 0.944844126701355
+        }
+      ],
+      "experimental_gating": {
+        "early_ack": 67,
+        "false_ack": 3,
+        "early_nack": 1522,
+        "false_nack": 132,
+        "fallback": 4411
+      }
+    },
+    "calibrated": {
+      "samples": 6000,
+      "ack_labels": 2775,
+      "negative_log_likelihood": 0.4898975581374695,
+      "brier_score": 0.16154598306126863,
+      "expected_calibration_error_10_bins": 0.017178175679090604,
+      "accuracy_at_0_5": 0.7633333333333333,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 695,
+          "mean_probability": 0.0638125066913361,
+          "ack_frequency": 0.04892086237668991
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 839,
+          "mean_probability": 0.14705658942451363,
+          "ack_frequency": 0.11799761652946472
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 629,
+          "mean_probability": 0.24779149144288018,
+          "ack_frequency": 0.2543720304965973
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 521,
+          "mean_probability": 0.3482408657881794,
+          "ack_frequency": 0.35316699743270874
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 493,
+          "mean_probability": 0.4500880389375986,
+          "ack_frequency": 0.42393508553504944
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 476,
+          "mean_probability": 0.5519934373364215,
+          "ack_frequency": 0.5336134433746338
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 529,
+          "mean_probability": 0.6514071069662158,
+          "ack_frequency": 0.6162570714950562
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 643,
+          "mean_probability": 0.752997762432677,
+          "ack_frequency": 0.7418351769447327
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 745,
+          "mean_probability": 0.8511691428108135,
+          "ack_frequency": 0.8402684330940247
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 430,
+          "mean_probability": 0.9300046684694048,
+          "ack_frequency": 0.9441860318183899
+        }
+      ],
+      "experimental_gating": {
+        "early_ack": 75,
+        "false_ack": 4,
+        "early_nack": 1534,
+        "false_nack": 133,
+        "fallback": 4391
+      }
+    },
+    "tflite_calibrated": {
+      "samples": 6000,
+      "ack_labels": 2775,
+      "negative_log_likelihood": 0.4898975595088379,
+      "brier_score": 0.16154598343520846,
+      "expected_calibration_error_10_bins": 0.017178177909304714,
+      "accuracy_at_0_5": 0.7633333333333333,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 695,
+          "mean_probability": 0.06381251215934754,
+          "ack_frequency": 0.04892086237668991
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 839,
+          "mean_probability": 0.14705659605393961,
+          "ack_frequency": 0.11799761652946472
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 629,
+          "mean_probability": 0.24779149994183042,
+          "ack_frequency": 0.2543720304965973
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 521,
+          "mean_probability": 0.348240878668948,
+          "ack_frequency": 0.35316699743270874
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 493,
+          "mean_probability": 0.45008804922655193,
+          "ack_frequency": 0.42393508553504944
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 476,
+          "mean_probability": 0.5519934456889369,
+          "ack_frequency": 0.5336134433746338
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 529,
+          "mean_probability": 0.6514071146121323,
+          "ack_frequency": 0.6162570714950562
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 643,
+          "mean_probability": 0.7529977649033163,
+          "ack_frequency": 0.7418351769447327
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 745,
+          "mean_probability": 0.8511691423870573,
+          "ack_frequency": 0.8402684330940247
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 430,
+          "mean_probability": 0.9300046644931615,
+          "ack_frequency": 0.9441860318183899
+        }
+      ],
+      "experimental_gating": {
+        "early_ack": 75,
+        "false_ack": 4,
+        "early_nack": 1534,
+        "false_nack": 133,
+        "fallback": 4391
+      }
+    },
+    "tflite_max_probability_difference": 1.5593602153973762e-07,
+    "tflite_decision_mismatches": 0
+  },
+  "experimental_thresholds": {
+    "ack_probability_at_least": 0.95,
+    "nack_probability_at_least": 0.8
+  },
+  "sha256": {
+    "data/synthetic_harq.npz": "6cfedb3f951e82d7fe033acd13d236c7c2286f168b428bb05768d3735ac9410b",
+    "models/synthetic_harq_base.keras": "4a05db142bbbac58836268cc9c9a9a0d2393ab2013ddaad6d1000d57c242d02b",
+    "models/early_harq_du.tflite": "37141862bbb80804f0d8dffb8f8427a7c70e8ed2d37c59f86985a3126f7ad539"
+  },
+  "versions": {
+    "tensorflow": "2.16.2",
+    "numpy": "1.26.4"
+  }
+}
