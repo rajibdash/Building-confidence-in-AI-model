@@ -1,6 +1,8 @@
 
 #!/usr/bin/env python3
 import os
+from pathlib import Path
+
 os.environ["TF_USE_LEGACY_KERAS"] = "1"
 import tensorflow as tf
 
@@ -84,12 +86,15 @@ converter.optimizations = [tf.lite.Optimize.DEFAULT]
 
 
 # Export using Keras 3's SavedModel exporter
-base_model.export("saved_model_dir")
+model_dir = Path(__file__).resolve().parents[1] / "models"
+model_dir.mkdir(exist_ok=True)
+saved_model_dir = model_dir / "saved_model_dir"
+base_model.export(str(saved_model_dir))
 
 # Convert from the exported directory
-converter = tf.lite.TFLiteConverter.from_saved_model("saved_model_dir")
+converter = tf.lite.TFLiteConverter.from_saved_model(str(saved_model_dir))
 tflite_model = converter.convert()
 
-with open("early_harq_du.tflite", "wb") as f:
+with open(model_dir / "early_harq_du.tflite", "wb") as f:
   f.write(tflite_model)
 print("Saved early_harq_du.tflite successfully.")

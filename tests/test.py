@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 import os
+from pathlib import Path
+
 os.environ["TF_USE_LEGACY_KERAS"] = "1"
 
 import numpy as np
 import tensorflow as tf
 
 # 1. Load the TFLite model and allocate tensors
-interpreter = tf.lite.Interpreter(model_path="early_harq_du.tflite")
+model_path = Path(__file__).resolve().parents[1] / "models" / "early_harq_du.tflite"
+interpreter = tf.lite.Interpreter(model_path=str(model_path))
 interpreter.allocate_tensors()
 
 # 2. Get input and output tensor details
