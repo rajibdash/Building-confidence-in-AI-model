@@ -807,3 +807,14 @@ Some values appear with different numbers or on different bases in different pla
 - **Source numbering.** Two annex entries are numbered 17, and entries [4] and [14] describe the same beam-management demonstration.
 
 Author: Rajib Dash
+
+## Repository structure
+
+```text
+docs/whitepapers/  Reference research and whitepapers
+models/            TFLite model artifacts
+src/               Model conversion and inference code
+tests/             Model smoke-test scripts
+```
+
+The `README.md` and `LICENSE` remain at the repository root.
