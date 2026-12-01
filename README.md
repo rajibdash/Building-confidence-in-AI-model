@@ -20,17 +20,6 @@ Whether AI models associated with AI-Native RAN runs on GPUs or custom E/// sili
   delivering better total cost of ownership. The choice also impacts vendor dependency and future flexibility.
   * What if increased network traffic demands more computing in future, suppose in between 2030-2035?
 
-## Repository structure
-
-```text
-docs/whitepapers/  Reference research and whitepapers
-models/            TFLite model artifacts
-src/               Model conversion and inference code
-tests/             Model smoke-test scripts
-```
-
-The `README.md` and `LICENSE` remain at the repository root.
-
 
 As per my understanding, building confidence in AI models for 6G RAN nodes spans three primary technical pillars: 
 * Confidence calibration and uncertainty quantification, 
@@ -280,7 +269,7 @@ Use the applicable versions and operator-specific requirements. Standards and fr
 
 ## Software Development Practices Consolidated from the Repository Whitepaper
 
-The repository's [VIAVI whitepaper, *From RAN Simulation Digital Twins to the Self-Aware, Agentic RAN*](./docs/whitepapers/VIAVI-DT-to-Self%20Aware_Simulation.pdf), describes a digital-twin-centered engineering workflow. The practices below consolidate the software-development ideas that can be applied independently of any particular vendor platform. Product capabilities and performance figures in the whitepaper are vendor-reported; validate them for the selected product version, scenario, and target environment before using them as requirements or evidence.
+The repository's [VIAVI whitepaper, *From RAN Simulation Digital Twins to the Self-Aware, Agentic RAN*](./VIAVI-DT-to-Self%20Aware_Simulation.pdf), describes a digital-twin-centered engineering workflow. The practices below consolidate the software-development ideas that can be applied independently of any particular vendor platform. Product capabilities and performance figures in the whitepaper are vendor-reported; validate them for the selected product version, scenario, and target environment before using them as requirements or evidence.
 
 ### Reference development architecture
 
@@ -818,3 +807,14 @@ Some values appear with different numbers or on different bases in different pla
 - **Source numbering.** Two annex entries are numbered 17, and entries [4] and [14] describe the same beam-management demonstration.
 
 Author: Rajib Dash
+
+## Repository structure
+
+```text
+docs/whitepapers/  Reference research and whitepapers
+models/            TFLite model artifacts
+src/               Model conversion and inference code
+tests/             Model smoke-test scripts
+```
+
+The `README.md` and `LICENSE` remain at the repository root.
