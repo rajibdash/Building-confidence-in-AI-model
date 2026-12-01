@@ -1,0 +1,16 @@
+{
+  "purpose": "Extra deep-ensemble members for V&V; synthetic demonstration only.",
+  "training": "train split only; architecture and schedule of src/train_synthetic.py",
+  "seeds": [
+    3001,
+    3002,
+    3003,
+    3004
+  ],
+  "sha256": {
+    "member_3001.keras": "f69b242f1dc258762cce30cbd9720297c855aafdb43135043233f8b1e751c5fc",
+    "member_3002.keras": "21fb0c7f5d45e71a3a7df922f631929697d393c460afa8f7a892b0de20453ea8",
+    "member_3003.keras": "42e5c97c10f7e6f03dde90e514065eef8021a145601795fd70f1e7fcfbb5df09",
+    "member_3004.keras": "c63c049474f7d46db1aea2a254c5d80531b86c196ecd9f7985fb709e7917f083"
+  }
+}

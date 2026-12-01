@@ -1,0 +1,24 @@
+Environment: Python 3.12.3, TensorFlow 2.16.2, tf-keras 2.16.0, NumPy 1.26.4, CPU, single-threaded TF.
+
+$ python tests/test_vv.py -v   (exit code 0)
+test_committed_evidence_is_reproducible (__main__.CommittedEvidenceTests.test_committed_evidence_is_reproducible) ... ok
+test_hardening_removes_the_baseline_blockers (__main__.CommittedEvidenceTests.test_hardening_removes_the_baseline_blockers) ... ok
+test_breaker_opens_on_risk_breach_and_needs_a_named_operator (__main__.GuardianTests.test_breaker_opens_on_risk_breach_and_needs_a_named_operator) ... ok
+test_guard_classifies_abnormal_inputs (__main__.GuardianTests.test_guard_classifies_abnormal_inputs) ... ok
+test_guardian_falls_back_when_stale_late_or_unsure (__main__.GuardianTests.test_guardian_falls_back_when_stale_late_or_unsure) ... ok
+test_certified_threshold_controls_selective_risk (__main__.StatisticsTests.test_certified_threshold_controls_selective_risk) ... ok
+test_conformal_sets_cover_even_when_miscalibrated (__main__.StatisticsTests.test_conformal_sets_cover_even_when_miscalibrated) ... ok
+test_exact_binomial_bounds (__main__.StatisticsTests.test_exact_binomial_bounds) ... ok
+test_scenario_generator_matches_repository_generator (__main__.StatisticsTests.test_scenario_generator_matches_repository_generator) ... ok
+test_gaps_and_crashes_block_and_the_agent_escalates (__main__.ValidationAgentTests.test_gaps_and_crashes_block_and_the_agent_escalates) ... ok
+test_one_critical_failure_holds_despite_other_passes (__main__.ValidationAgentTests.test_one_critical_failure_holds_despite_other_passes) ... ok
+Ran 11 tests in 9.650s
+OK
+
+$ python tests/test.py -v      (existing tests, file unchanged; exit code 0)
+test_dataset_and_artifact_provenance (__main__.SyntheticHarqTests.test_dataset_and_artifact_provenance) ... ok
+test_gating (__main__.SyntheticHarqTests.test_gating) ... ok
+test_temperature_fit_reduces_calibration_loss (__main__.SyntheticHarqTests.test_temperature_fit_reduces_calibration_loss) ... ok
+test_tflite_matches_trained_calibrated_model (__main__.SyntheticHarqTests.test_tflite_matches_trained_calibrated_model) ... INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+Ran 4 tests in 3.106s
+OK

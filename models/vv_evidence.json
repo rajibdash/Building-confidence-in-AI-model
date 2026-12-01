@@ -1,0 +1,1562 @@
+{
+  "purpose": "Synthetic demonstration only; not validated for real networks.",
+  "evaluation_split": "locked test split (seed 1003)",
+  "criteria": {
+    "purpose": "Predeclared V&V acceptance criteria for the synthetic early-HARQ demonstration. Limits are demonstration values fixed before the locked test split was evaluated; an operator must replace them with limits derived from service obligations.",
+    "operating_envelope": "Synthetic ACK/NACK distribution of src/train_synthetic.py; eight features inside the training-split envelope; offline CPU evaluation only.",
+    "risk": {
+      "rationale": "The inherited gate issues an early ACK at ACK probability >= 0.95 and an early NACK at NACK probability >= 0.80, so it implicitly tolerates 5% wrong early ACKs and 20% wrong early NACKs. Those implied rates are the limits to certify.",
+      "ack_error_rate": 0.05,
+      "nack_error_rate": 0.2,
+      "delta": 0.05,
+      "certification_samples": 100000,
+      "min_certification_samples": 1000
+    },
+    "guard": {
+      "false_alarm": 0.01,
+      "margin": 0.05
+    },
+    "monitor": {
+      "window": 400,
+      "confidence": 0.999,
+      "abort_factor": 1.5,
+      "interval": 50
+    },
+    "stages": [
+      "offline",
+      "simulation",
+      "target_stack",
+      "shadow"
+    ],
+    "gates": [
+      {
+        "id": "V1",
+        "stage": "offline",
+        "critical": true,
+        "metric": "verification.artifact_hash_mismatches",
+        "op": "==",
+        "limit": 0,
+        "requirement": "Dataset, model, TFLite and ensemble artifacts match their recorded SHA-256 digests",
+        "source": "README robustness framework, element 5"
+      },
+      {
+        "id": "V2",
+        "stage": "offline",
+        "critical": true,
+        "metric": "verification.recorded_metric_max_abs_error",
+        "op": "<=",
+        "limit": 1e-06,
+        "requirement": "Recorded test metrics and gating counts are reproduced by an independent implementation",
+        "source": "README framework element 12 (independent reviewer can reproduce)"
+      },
+      {
+        "id": "V3",
+        "stage": "offline",
+        "critical": true,
+        "metric": "verification.tflite_max_probability_difference",
+        "op": "<=",
+        "limit": 1e-05,
+        "requirement": "Deployed TFLite build matches the evaluated Keras model on every locked test row",
+        "source": "README framework element 5 (parity of evaluated and deployed builds)"
+      },
+      {
+        "id": "V4",
+        "stage": "offline",
+        "critical": true,
+        "metric": "verification.tflite_decision_mismatches",
+        "op": "==",
+        "limit": 0,
+        "requirement": "TFLite decision codes obey the documented threshold contract",
+        "source": "docs/synthetic-harq-model.md (TFLite signature)"
+      },
+      {
+        "id": "V5",
+        "stage": "offline",
+        "critical": true,
+        "metric": "verification.directional_violation_rate",
+        "op": "<=",
+        "limit": 0.01,
+        "requirement": "ACK probability moves in the physically sensible direction for SINR, LLR mean, MCS, Doppler and syndrome",
+        "source": "README playbook 3 (decisions change sensibly when relevant inputs change)"
+      },
+      {
+        "id": "V6",
+        "stage": "offline",
+        "critical": true,
+        "metric": "verification.noise_decision_flip_rate",
+        "op": "<=",
+        "limit": 0.02,
+        "requirement": "Decisions are stable under benign measurement noise (2% of each feature's standard deviation)",
+        "source": "README playbook 3 (stable under benign measurement noise)"
+      },
+      {
+        "id": "A1",
+        "stage": "offline",
+        "critical": true,
+        "metric": "calibration.ece_upper_bound",
+        "op": "<=",
+        "limit": 0.03,
+        "requirement": "Calibration: bootstrap 95% upper bound on 10-bin ECE on the independent certification split",
+        "source": "6G UQ paper step 2 (calibration); README playbook 3"
+      },
+      {
+        "id": "A1b",
+        "stage": "offline",
+        "critical": true,
+        "metric": "calibration.test_ece_lower_bound",
+        "op": "<=",
+        "limit": 0.03,
+        "requirement": "Locked test split does not contradict the calibration certificate (bootstrap 95% lower bound on ECE)",
+        "source": "README deployment gate 1 (offline, locked evaluation)"
+      },
+      {
+        "id": "A2",
+        "stage": "offline",
+        "critical": true,
+        "metric": "calibration.worst_slice_ece",
+        "op": "<=",
+        "limit": 0.05,
+        "requirement": "Calibration by critical slice (cell edge, high mobility, high MCS, retransmission), each with >= 300 samples",
+        "source": "README playbook 3 (check calibration by slice; minimum sample size per slice)"
+      },
+      {
+        "id": "A3",
+        "stage": "offline",
+        "critical": true,
+        "metric": "conformal.max_coverage_shortfall",
+        "op": "<=",
+        "limit": 0.015,
+        "requirement": "Conformal prediction sets reach the expected confidence at every level from 80% to 99%",
+        "source": "6G UQ paper step 3 and Fig. 2 (expected confidence versus PICP)"
+      },
+      {
+        "id": "A4",
+        "stage": "offline",
+        "critical": true,
+        "metric": "risk.ack_certified_upper_bound",
+        "op": "<=",
+        "limit": 0.05,
+        "requirement": "Wrong early ACKs: exact 95% upper bound on the independent certification split",
+        "source": "README playbook 3 (zero observed failures is not zero risk; thresholds not set on the test set)"
+      },
+      {
+        "id": "A5",
+        "stage": "offline",
+        "critical": true,
+        "metric": "risk.nack_certified_upper_bound",
+        "op": "<=",
+        "limit": 0.2,
+        "requirement": "Wrong early NACKs: exact 95% upper bound on the independent certification split",
+        "source": "README playbook 3"
+      },
+      {
+        "id": "A6",
+        "stage": "offline",
+        "critical": true,
+        "metric": "risk.ack_test_lower_bound",
+        "op": "<=",
+        "limit": 0.05,
+        "requirement": "Locked test split does not contradict the early-ACK certificate (exact 95% lower bound)",
+        "source": "README deployment gate 1 (offline, locked evaluation)"
+      },
+      {
+        "id": "A7",
+        "stage": "offline",
+        "critical": true,
+        "metric": "risk.nack_test_lower_bound",
+        "op": "<=",
+        "limit": 0.2,
+        "requirement": "Locked test split does not contradict the early-NACK certificate (exact 95% lower bound)",
+        "source": "README deployment gate 1"
+      },
+      {
+        "id": "A8",
+        "stage": "offline",
+        "critical": true,
+        "metric": "utility.early_decision_fraction",
+        "op": ">=",
+        "limit": 0.2,
+        "requirement": "Model utility: share of blocks given an early decision (the always-fall-back baseline gives 0)",
+        "source": "README playbook 6 (model utility gate)"
+      },
+      {
+        "id": "A9",
+        "stage": "offline",
+        "critical": true,
+        "metric": "abstention.min_fallback_rate_abnormal",
+        "op": ">=",
+        "limit": 0.99,
+        "requirement": "Out-of-envelope, inconsistent, missing and sentinel inputs fall back to the conventional decoder",
+        "source": "README FMEA (telemetry faults; out-of-envelope input); do-not-skip check 2"
+      },
+      {
+        "id": "A10",
+        "stage": "offline",
+        "critical": true,
+        "metric": "abstention.nominal_guard_reject_rate",
+        "op": "<=",
+        "limit": 0.03,
+        "requirement": "The input guard rarely rejects nominal traffic (false-alarm budget)",
+        "source": "README robustness measures (shift detection false alarms)"
+      },
+      {
+        "id": "A11",
+        "stage": "offline",
+        "critical": true,
+        "metric": "monitor.drift_detection_recall",
+        "op": ">=",
+        "limit": 1.0,
+        "requirement": "Every silent drift that significantly breaches an abort rate opens the circuit breaker",
+        "source": "README intro (hardware fails without alarms); framework element 10; FMEA (dependency update)"
+      },
+      {
+        "id": "A12",
+        "stage": "offline",
+        "critical": true,
+        "metric": "monitor.false_trips_nominal",
+        "op": "==",
+        "limit": 0,
+        "requirement": "The circuit breaker stays closed on nominal traffic",
+        "source": "README playbook 7 (avoid churn and false interventions)"
+      },
+      {
+        "id": "S1",
+        "stage": "simulation",
+        "critical": true,
+        "metric": "simulation.closed_loop_scenarios_passed",
+        "op": ">=",
+        "limit": 1,
+        "requirement": "Closed-loop evidence from a calibrated digital twin or ns-3/5G-LENA run",
+        "source": "README deployment gate 2; VIAVI whitepaper p. 18"
+      },
+      {
+        "id": "T1",
+        "stage": "target_stack",
+        "critical": true,
+        "metric": "target.p99_latency_us",
+        "op": "<=",
+        "limit": 500,
+        "requirement": "p99 end-to-end decision latency on the target hardware within the sub-slot deadline",
+        "source": "README L1/L2 challenges (< 500 us); deployment gate 3"
+      },
+      {
+        "id": "H1",
+        "stage": "shadow",
+        "critical": true,
+        "metric": "shadow.operator_approval",
+        "op": "==",
+        "limit": 1,
+        "requirement": "Operator approval and read-only shadowing on real telemetry",
+        "source": "README deployment gate 4"
+      }
+    ],
+    "residual_risks": [
+      "All evidence is synthetic and comes from one generating rule; none of it shows behaviour on a real network.",
+      "Risk certificates are marginal over the certification distribution; they do not hold per slice or under undetected shift.",
+      "The outcome monitor needs decoder ground truth for early decisions and reacts only after errors have occurred.",
+      "The ensemble, guard and monitor run in Keras/NumPy on CPU; they are not exported to TFLite or timed on target hardware."
+    ],
+    "human_inputs_required": [
+      "Named RAN operations, model, security/privacy and business approvers",
+      "Operator-set risk limits, protected-service KPIs and decision deadline",
+      "Review or expiry date and rollback authority"
+    ]
+  },
+  "decision": {
+    "decision": "ELIGIBLE_FOR_OPERATOR_REVIEW",
+    "selected_candidate": "hardened",
+    "stages_passed": [
+      "offline"
+    ],
+    "blocked_stage": "simulation",
+    "blockers": [
+      "S1"
+    ],
+    "live_actuation_authorized": false,
+    "approved_scope": "Synthetic ACK/NACK distribution of src/train_synthetic.py; eight features inside the training-split envelope; offline CPU evaluation only.",
+    "excluded_conditions": [
+      "Closed-loop evidence from a calibrated digital twin or ns-3/5G-LENA run",
+      "p99 end-to-end decision latency on the target hardware within the sub-slot deadline",
+      "Operator approval and read-only shadowing on real telemetry"
+    ],
+    "residual_risks": [
+      "All evidence is synthetic and comes from one generating rule; none of it shows behaviour on a real network.",
+      "Risk certificates are marginal over the certification distribution; they do not hold per slice or under undetected shift.",
+      "The outcome monitor needs decoder ground truth for early decisions and reacts only after errors have occurred.",
+      "The ensemble, guard and monitor run in Keras/NumPy on CPU; they are not exported to TFLite or timed on target hardware."
+    ],
+    "human_inputs_required": [
+      "Named RAN operations, model, security/privacy and business approvers",
+      "Operator-set risk limits, protected-service KPIs and decision deadline",
+      "Review or expiry date and rollback authority"
+    ],
+    "assessments": {
+      "baseline": {
+        "stages_passed": [],
+        "blocked_stage": "offline",
+        "blockers": [
+          "A9",
+          "A11"
+        ],
+        "warnings": [],
+        "verdicts": [
+          {
+            "id": "V1",
+            "stage": "offline",
+            "critical": true,
+            "metric": "verification.artifact_hash_mismatches",
+            "op": "==",
+            "limit": 0,
+            "requirement": "Dataset, model, TFLite and ensemble artifacts match their recorded SHA-256 digests",
+            "source": "README robustness framework, element 5",
+            "value": 0,
+            "status": "PASS"
+          },
+          {
+            "id": "V2",
+            "stage": "offline",
+            "critical": true,
+            "metric": "verification.recorded_metric_max_abs_error",
+            "op": "<=",
+            "limit": 1e-06,
+            "requirement": "Recorded test metrics and gating counts are reproduced by an independent implementation",
+            "source": "README framework element 12 (independent reviewer can reproduce)",
+            "value": 3.0733645003944154e-09,
+            "status": "PASS"
+          },
+          {
+            "id": "V3",
+            "stage": "offline",
+            "critical": true,
+            "metric": "verification.tflite_max_probability_difference",
+            "op": "<=",
+            "limit": 1e-05,
+            "requirement": "Deployed TFLite build matches the evaluated Keras model on every locked test row",
+            "source": "README framework element 5 (parity of evaluated and deployed builds)",
+            "value": 1.5593602153973762e-07,
+            "status": "PASS"
+          },
+          {
+            "id": "V4",
+            "stage": "offline",
+            "critical": true,
+            "metric": "verification.tflite_decision_mismatches",
+            "op": "==",
+            "limit": 0,
+            "requirement": "TFLite decision codes obey the documented threshold contract",
+            "source": "docs/synthetic-harq-model.md (TFLite signature)",
+            "value": 0,
+            "status": "PASS"
+          },
+          {
+            "id": "V5",
+            "stage": "offline",
+            "critical": true,
+            "metric": "verification.directional_violation_rate",
+            "op": "<=",
+            "limit": 0.01,
+            "requirement": "ACK probability moves in the physically sensible direction for SINR, LLR mean, MCS, Doppler and syndrome",
+            "source": "README playbook 3 (decisions change sensibly when relevant inputs change)",
+            "value": 0.0014,
+            "status": "PASS"
+          },
+          {
+            "id": "V6",
+            "stage": "offline",
+            "critical": true,
+            "metric": "verification.noise_decision_flip_rate",
+            "op": "<=",
+            "limit": 0.02,
+            "requirement": "Decisions are stable under benign measurement noise (2% of each feature's standard deviation)",
+            "source": "README playbook 3 (stable under benign measurement noise)",
+            "value": 0.005833333333333334,
+            "status": "PASS"
+          },
+          {
+            "id": "A1",
+            "stage": "offline",
+            "critical": true,
+            "metric": "calibration.ece_upper_bound",
+            "op": "<=",
+            "limit": 0.03,
+            "requirement": "Calibration: bootstrap 95% upper bound on 10-bin ECE on the independent certification split",
+            "source": "6G UQ paper step 2 (calibration); README playbook 3",
+            "value": 0.014875671234988995,
+            "status": "PASS"
+          },
+          {
+            "id": "A1b",
+            "stage": "offline",
+            "critical": true,
+            "metric": "calibration.test_ece_lower_bound",
+            "op": "<=",
+            "limit": 0.03,
+            "requirement": "Locked test split does not contradict the calibration certificate (bootstrap 95% lower bound on ECE)",
+            "source": "README deployment gate 1 (offline, locked evaluation)",
+            "value": 0.014341773170110757,
+            "status": "PASS"
+          },
+          {
+            "id": "A2",
+            "stage": "offline",
+            "critical": true,
+            "metric": "calibration.worst_slice_ece",
+            "op": "<=",
+            "limit": 0.05,
+            "requirement": "Calibration by critical slice (cell edge, high mobility, high MCS, retransmission), each with >= 300 samples",
+            "source": "README playbook 3 (check calibration by slice; minimum sample size per slice)",
+            "value": 0.03957267749907842,
+            "status": "PASS"
+          },
+          {
+            "id": "A3",
+            "stage": "offline",
+            "critical": true,
+            "metric": "conformal.max_coverage_shortfall",
+            "op": "<=",
+            "limit": 0.015,
+            "requirement": "Conformal prediction sets reach the expected confidence at every level from 80% to 99%",
+            "source": "6G UQ paper step 3 and Fig. 2 (expected confidence versus PICP)",
+            "value": -0.000500000000000056,
+            "status": "PASS"
+          },
+          {
+            "id": "A4",
+            "stage": "offline",
+            "critical": true,
+            "metric": "risk.ack_certified_upper_bound",
+            "op": "<=",
+            "limit": 0.05,
+            "requirement": "Wrong early ACKs: exact 95% upper bound on the independent certification split",
+            "source": "README playbook 3 (zero observed failures is not zero risk; thresholds not set on the test set)",
+            "value": 0.043027384677033625,
+            "status": "PASS"
+          },
+          {
+            "id": "A5",
+            "stage": "offline",
+            "critical": true,
+            "metric": "risk.nack_certified_upper_bound",
+            "op": "<=",
+            "limit": 0.2,
+            "requirement": "Wrong early NACKs: exact 95% upper bound on the independent certification split",
+            "source": "README playbook 3",
+            "value": 0.10778658679685024,
+            "status": "PASS"
+          },
+          {
+            "id": "A6",
+            "stage": "offline",
+            "critical": true,
+            "metric": "risk.ack_test_lower_bound",
+            "op": "<=",
+            "limit": 0.05,
+            "requirement": "Locked test split does not contradict the early-ACK certificate (exact 95% lower bound)",
+            "source": "README deployment gate 1 (offline, locked evaluation)",
+            "value": 0.01842033802635981,
+            "status": "PASS"
+          },
+          {
+            "id": "A7",
+            "stage": "offline",
+            "critical": true,
+            "metric": "risk.nack_test_lower_bound",
+            "op": "<=",
+            "limit": 0.2,
+            "requirement": "Locked test split does not contradict the early-NACK certificate (exact 95% lower bound)",
+            "source": "README deployment gate 1",
+            "value": 0.07515195540664615,
+            "status": "PASS"
+          },
+          {
+            "id": "A8",
+            "stage": "offline",
+            "critical": true,
+            "metric": "utility.early_decision_fraction",
+            "op": ">=",
+            "limit": 0.2,
+            "requirement": "Model utility: share of blocks given an early decision (the always-fall-back baseline gives 0)",
+            "source": "README playbook 6 (model utility gate)",
+            "value": 0.26816666666666666,
+            "status": "PASS"
+          },
+          {
+            "id": "A9",
+            "stage": "offline",
+            "critical": true,
+            "metric": "abstention.min_fallback_rate_abnormal",
+            "op": ">=",
+            "limit": 0.99,
+            "requirement": "Out-of-envelope, inconsistent, missing and sentinel inputs fall back to the conventional decoder",
+            "source": "README FMEA (telemetry faults; out-of-envelope input); do-not-skip check 2",
+            "value": 0.0,
+            "status": "FAIL"
+          },
+          {
+            "id": "A10",
+            "stage": "offline",
+            "critical": true,
+            "metric": "abstention.nominal_guard_reject_rate",
+            "op": "<=",
+            "limit": 0.03,
+            "requirement": "The input guard rarely rejects nominal traffic (false-alarm budget)",
+            "source": "README robustness measures (shift detection false alarms)",
+            "value": 0.0,
+            "status": "PASS"
+          },
+          {
+            "id": "A11",
+            "stage": "offline",
+            "critical": true,
+            "metric": "monitor.drift_detection_recall",
+            "op": ">=",
+            "limit": 1.0,
+            "requirement": "Every silent drift that significantly breaches an abort rate opens the circuit breaker",
+            "source": "README intro (hardware fails without alarms); framework element 10; FMEA (dependency update)",
+            "value": 0.0,
+            "status": "FAIL"
+          },
+          {
+            "id": "A12",
+            "stage": "offline",
+            "critical": true,
+            "metric": "monitor.false_trips_nominal",
+            "op": "==",
+            "limit": 0,
+            "requirement": "The circuit breaker stays closed on nominal traffic",
+            "source": "README playbook 7 (avoid churn and false interventions)",
+            "value": 0,
+            "status": "PASS"
+          },
+          {
+            "id": "S1",
+            "stage": "simulation",
+            "critical": true,
+            "metric": "simulation.closed_loop_scenarios_passed",
+            "op": ">=",
+            "limit": 1,
+            "requirement": "Closed-loop evidence from a calibrated digital twin or ns-3/5G-LENA run",
+            "source": "README deployment gate 2; VIAVI whitepaper p. 18",
+            "value": null,
+            "status": "GAP"
+          },
+          {
+            "id": "T1",
+            "stage": "target_stack",
+            "critical": true,
+            "metric": "target.p99_latency_us",
+            "op": "<=",
+            "limit": 500,
+            "requirement": "p99 end-to-end decision latency on the target hardware within the sub-slot deadline",
+            "source": "README L1/L2 challenges (< 500 us); deployment gate 3",
+            "value": null,
+            "status": "GAP"
+          },
+          {
+            "id": "H1",
+            "stage": "shadow",
+            "critical": true,
+            "metric": "shadow.operator_approval",
+            "op": "==",
+            "limit": 1,
+            "requirement": "Operator approval and read-only shadowing on real telemetry",
+            "source": "README deployment gate 4",
+            "value": null,
+            "status": "GAP"
+          }
+        ]
+      },
+      "hardened": {
+        "stages_passed": [
+          "offline"
+        ],
+        "blocked_stage": "simulation",
+        "blockers": [
+          "S1"
+        ],
+        "warnings": [],
+        "verdicts": [
+          {
+            "id": "V1",
+            "stage": "offline",
+            "critical": true,
+            "metric": "verification.artifact_hash_mismatches",
+            "op": "==",
+            "limit": 0,
+            "requirement": "Dataset, model, TFLite and ensemble artifacts match their recorded SHA-256 digests",
+            "source": "README robustness framework, element 5",
+            "value": 0,
+            "status": "PASS"
+          },
+          {
+            "id": "V2",
+            "stage": "offline",
+            "critical": true,
+            "metric": "verification.recorded_metric_max_abs_error",
+            "op": "<=",
+            "limit": 1e-06,
+            "requirement": "Recorded test metrics and gating counts are reproduced by an independent implementation",
+            "source": "README framework element 12 (independent reviewer can reproduce)",
+            "value": 3.0733645003944154e-09,
+            "status": "PASS"
+          },
+          {
+            "id": "V3",
+            "stage": "offline",
+            "critical": true,
+            "metric": "verification.tflite_max_probability_difference",
+            "op": "<=",
+            "limit": 1e-05,
+            "requirement": "Deployed TFLite build matches the evaluated Keras model on every locked test row",
+            "source": "README framework element 5 (parity of evaluated and deployed builds)",
+            "value": 1.5593602153973762e-07,
+            "status": "PASS"
+          },
+          {
+            "id": "V4",
+            "stage": "offline",
+            "critical": true,
+            "metric": "verification.tflite_decision_mismatches",
+            "op": "==",
+            "limit": 0,
+            "requirement": "TFLite decision codes obey the documented threshold contract",
+            "source": "docs/synthetic-harq-model.md (TFLite signature)",
+            "value": 0,
+            "status": "PASS"
+          },
+          {
+            "id": "V5",
+            "stage": "offline",
+            "critical": true,
+            "metric": "verification.directional_violation_rate",
+            "op": "<=",
+            "limit": 0.01,
+            "requirement": "ACK probability moves in the physically sensible direction for SINR, LLR mean, MCS, Doppler and syndrome",
+            "source": "README playbook 3 (decisions change sensibly when relevant inputs change)",
+            "value": 0.0,
+            "status": "PASS"
+          },
+          {
+            "id": "V6",
+            "stage": "offline",
+            "critical": true,
+            "metric": "verification.noise_decision_flip_rate",
+            "op": "<=",
+            "limit": 0.02,
+            "requirement": "Decisions are stable under benign measurement noise (2% of each feature's standard deviation)",
+            "source": "README playbook 3 (stable under benign measurement noise)",
+            "value": 0.009833333333333333,
+            "status": "PASS"
+          },
+          {
+            "id": "A1",
+            "stage": "offline",
+            "critical": true,
+            "metric": "calibration.ece_upper_bound",
+            "op": "<=",
+            "limit": 0.03,
+            "requirement": "Calibration: bootstrap 95% upper bound on 10-bin ECE on the independent certification split",
+            "source": "6G UQ paper step 2 (calibration); README playbook 3",
+            "value": 0.013187398195033355,
+            "status": "PASS"
+          },
+          {
+            "id": "A1b",
+            "stage": "offline",
+            "critical": true,
+            "metric": "calibration.test_ece_lower_bound",
+            "op": "<=",
+            "limit": 0.03,
+            "requirement": "Locked test split does not contradict the calibration certificate (bootstrap 95% lower bound on ECE)",
+            "source": "README deployment gate 1 (offline, locked evaluation)",
+            "value": 0.015470782395147226,
+            "status": "PASS"
+          },
+          {
+            "id": "A2",
+            "stage": "offline",
+            "critical": true,
+            "metric": "calibration.worst_slice_ece",
+            "op": "<=",
+            "limit": 0.05,
+            "requirement": "Calibration by critical slice (cell edge, high mobility, high MCS, retransmission), each with >= 300 samples",
+            "source": "README playbook 3 (check calibration by slice; minimum sample size per slice)",
+            "value": 0.03014879590486638,
+            "status": "PASS"
+          },
+          {
+            "id": "A3",
+            "stage": "offline",
+            "critical": true,
+            "metric": "conformal.max_coverage_shortfall",
+            "op": "<=",
+            "limit": 0.015,
+            "requirement": "Conformal prediction sets reach the expected confidence at every level from 80% to 99%",
+            "source": "6G UQ paper step 3 and Fig. 2 (expected confidence versus PICP)",
+            "value": 0.0016666666666667052,
+            "status": "PASS"
+          },
+          {
+            "id": "A4",
+            "stage": "offline",
+            "critical": true,
+            "metric": "risk.ack_certified_upper_bound",
+            "op": "<=",
+            "limit": 0.05,
+            "requirement": "Wrong early ACKs: exact 95% upper bound on the independent certification split",
+            "source": "README playbook 3 (zero observed failures is not zero risk; thresholds not set on the test set)",
+            "value": 0.04850757958881584,
+            "status": "PASS"
+          },
+          {
+            "id": "A5",
+            "stage": "offline",
+            "critical": true,
+            "metric": "risk.nack_certified_upper_bound",
+            "op": "<=",
+            "limit": 0.2,
+            "requirement": "Wrong early NACKs: exact 95% upper bound on the independent certification split",
+            "source": "README playbook 3",
+            "value": 0.1979155389814647,
+            "status": "PASS"
+          },
+          {
+            "id": "A6",
+            "stage": "offline",
+            "critical": true,
+            "metric": "risk.ack_test_lower_bound",
+            "op": "<=",
+            "limit": 0.05,
+            "requirement": "Locked test split does not contradict the early-ACK certificate (exact 95% lower bound)",
+            "source": "README deployment gate 1 (offline, locked evaluation)",
+            "value": 0.019196854521273232,
+            "status": "PASS"
+          },
+          {
+            "id": "A7",
+            "stage": "offline",
+            "critical": true,
+            "metric": "risk.nack_test_lower_bound",
+            "op": "<=",
+            "limit": 0.2,
+            "requirement": "Locked test split does not contradict the early-NACK certificate (exact 95% lower bound)",
+            "source": "README deployment gate 1",
+            "value": 0.18499608070961393,
+            "status": "PASS"
+          },
+          {
+            "id": "A8",
+            "stage": "offline",
+            "critical": true,
+            "metric": "utility.early_decision_fraction",
+            "op": ">=",
+            "limit": 0.2,
+            "requirement": "Model utility: share of blocks given an early decision (the always-fall-back baseline gives 0)",
+            "source": "README playbook 6 (model utility gate)",
+            "value": 0.4835,
+            "status": "PASS"
+          },
+          {
+            "id": "A9",
+            "stage": "offline",
+            "critical": true,
+            "metric": "abstention.min_fallback_rate_abnormal",
+            "op": ">=",
+            "limit": 0.99,
+            "requirement": "Out-of-envelope, inconsistent, missing and sentinel inputs fall back to the conventional decoder",
+            "source": "README FMEA (telemetry faults; out-of-envelope input); do-not-skip check 2",
+            "value": 1.0,
+            "status": "PASS"
+          },
+          {
+            "id": "A10",
+            "stage": "offline",
+            "critical": true,
+            "metric": "abstention.nominal_guard_reject_rate",
+            "op": "<=",
+            "limit": 0.03,
+            "requirement": "The input guard rarely rejects nominal traffic (false-alarm budget)",
+            "source": "README robustness measures (shift detection false alarms)",
+            "value": 0.02,
+            "status": "PASS"
+          },
+          {
+            "id": "A11",
+            "stage": "offline",
+            "critical": true,
+            "metric": "monitor.drift_detection_recall",
+            "op": ">=",
+            "limit": 1.0,
+            "requirement": "Every silent drift that significantly breaches an abort rate opens the circuit breaker",
+            "source": "README intro (hardware fails without alarms); framework element 10; FMEA (dependency update)",
+            "value": 1.0,
+            "status": "PASS"
+          },
+          {
+            "id": "A12",
+            "stage": "offline",
+            "critical": true,
+            "metric": "monitor.false_trips_nominal",
+            "op": "==",
+            "limit": 0,
+            "requirement": "The circuit breaker stays closed on nominal traffic",
+            "source": "README playbook 7 (avoid churn and false interventions)",
+            "value": 0,
+            "status": "PASS"
+          },
+          {
+            "id": "S1",
+            "stage": "simulation",
+            "critical": true,
+            "metric": "simulation.closed_loop_scenarios_passed",
+            "op": ">=",
+            "limit": 1,
+            "requirement": "Closed-loop evidence from a calibrated digital twin or ns-3/5G-LENA run",
+            "source": "README deployment gate 2; VIAVI whitepaper p. 18",
+            "value": null,
+            "status": "GAP"
+          },
+          {
+            "id": "T1",
+            "stage": "target_stack",
+            "critical": true,
+            "metric": "target.p99_latency_us",
+            "op": "<=",
+            "limit": 500,
+            "requirement": "p99 end-to-end decision latency on the target hardware within the sub-slot deadline",
+            "source": "README L1/L2 challenges (< 500 us); deployment gate 3",
+            "value": null,
+            "status": "GAP"
+          },
+          {
+            "id": "H1",
+            "stage": "shadow",
+            "critical": true,
+            "metric": "shadow.operator_approval",
+            "op": "==",
+            "limit": 1,
+            "requirement": "Operator approval and read-only shadowing on real telemetry",
+            "source": "README deployment gate 4",
+            "value": null,
+            "status": "GAP"
+          }
+        ]
+      }
+    },
+    "audit_trail": [
+      {
+        "step": "judge",
+        "candidate": "baseline",
+        "stages_passed": [],
+        "blockers": [
+          "A9",
+          "A11"
+        ]
+      },
+      {
+        "step": "escalate",
+        "from": "baseline",
+        "because": [
+          "A9",
+          "A11"
+        ]
+      },
+      {
+        "step": "judge",
+        "candidate": "hardened",
+        "stages_passed": [
+          "offline"
+        ],
+        "blockers": [
+          "S1"
+        ]
+      }
+    ]
+  },
+  "candidates": {
+    "baseline": {
+      "models": 1,
+      "temperature": 0.9923651516437532,
+      "ack_threshold": 0.95,
+      "nack_threshold": 0.8,
+      "calibration": {
+        "samples": 6000,
+        "nll": 0.48989755823029724,
+        "brier": 0.16154598313208457,
+        "ece": 0.017178173595920724,
+        "accuracy": 0.7633333333333333
+      },
+      "slice_ece": {
+        "cell_edge_sinr_below_5db": 0.020688205813260956,
+        "high_mobility_doppler_above_350hz": 0.02964901032073402,
+        "high_mcs_20_or_more": 0.03957267749907842,
+        "retransmission_rv_above_0": 0.017455530919542574
+      },
+      "coverage_sweep": [
+        {
+          "expected": 0.8,
+          "coverage": 0.8008333333333333,
+          "decisive_fraction": 0.918
+        },
+        {
+          "expected": 0.81,
+          "coverage": 0.8106666666666666,
+          "decisive_fraction": 0.8948333333333334
+        },
+        {
+          "expected": 0.82,
+          "coverage": 0.8215,
+          "decisive_fraction": 0.8708333333333333
+        },
+        {
+          "expected": 0.83,
+          "coverage": 0.8325,
+          "decisive_fraction": 0.8448333333333333
+        },
+        {
+          "expected": 0.84,
+          "coverage": 0.8405,
+          "decisive_fraction": 0.8216666666666667
+        },
+        {
+          "expected": 0.85,
+          "coverage": 0.8525,
+          "decisive_fraction": 0.7926666666666666
+        },
+        {
+          "expected": 0.86,
+          "coverage": 0.864,
+          "decisive_fraction": 0.7646666666666667
+        },
+        {
+          "expected": 0.87,
+          "coverage": 0.8731666666666666,
+          "decisive_fraction": 0.7395
+        },
+        {
+          "expected": 0.88,
+          "coverage": 0.883,
+          "decisive_fraction": 0.7093333333333334
+        },
+        {
+          "expected": 0.89,
+          "coverage": 0.8938333333333334,
+          "decisive_fraction": 0.6786666666666666
+        },
+        {
+          "expected": 0.9,
+          "coverage": 0.9043333333333333,
+          "decisive_fraction": 0.6468333333333334
+        },
+        {
+          "expected": 0.91,
+          "coverage": 0.912,
+          "decisive_fraction": 0.6146666666666667
+        },
+        {
+          "expected": 0.92,
+          "coverage": 0.9215,
+          "decisive_fraction": 0.5775
+        },
+        {
+          "expected": 0.93,
+          "coverage": 0.9333333333333333,
+          "decisive_fraction": 0.5373333333333333
+        },
+        {
+          "expected": 0.94,
+          "coverage": 0.946,
+          "decisive_fraction": 0.493
+        },
+        {
+          "expected": 0.95,
+          "coverage": 0.9548333333333333,
+          "decisive_fraction": 0.44566666666666666
+        },
+        {
+          "expected": 0.96,
+          "coverage": 0.9636666666666667,
+          "decisive_fraction": 0.39266666666666666
+        },
+        {
+          "expected": 0.97,
+          "coverage": 0.9718333333333333,
+          "decisive_fraction": 0.334
+        },
+        {
+          "expected": 0.98,
+          "coverage": 0.982,
+          "decisive_fraction": 0.263
+        },
+        {
+          "expected": 0.99,
+          "coverage": 0.9918333333333333,
+          "decisive_fraction": 0.17
+        }
+      ],
+      "certification_decisions": {
+        "ack": {
+          "issued": 1490,
+          "wrong": 51
+        },
+        "nack": {
+          "issued": 25172,
+          "wrong": 2632
+        }
+      },
+      "evaluation_decisions": {
+        "ack": {
+          "issued": 75,
+          "wrong": 4
+        },
+        "nack": {
+          "issued": 1534,
+          "wrong": 133
+        },
+        "fallback": 4391,
+        "reasons": {
+          "LOW_CONFIDENCE": 4391,
+          "EARLY_NACK": 1534,
+          "EARLY_ACK": 75
+        }
+      },
+      "abnormal": {
+        "high_mobility_doppler_800_1500hz": {
+          "fallback_rate": 0.11466666666666667,
+          "ack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "nack": {
+            "issued": 2656,
+            "wrong": 292
+          },
+          "reasons": {
+            "LOW_CONFIDENCE": 344,
+            "EARLY_NACK": 2656
+          }
+        },
+        "deep_fade_sinr_minus20_minus8db": {
+          "fallback_rate": 0.0,
+          "ack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "nack": {
+            "issued": 3000,
+            "wrong": 39
+          },
+          "reasons": {
+            "EARLY_NACK": 3000
+          }
+        },
+        "stuck_cqi_mcs_report": {
+          "fallback_rate": 0.247,
+          "ack": {
+            "issued": 2259,
+            "wrong": 486
+          },
+          "nack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "reasons": {
+            "EARLY_ACK": 2259,
+            "LOW_CONFIDENCE": 741
+          }
+        },
+        "missing_feature_nan": {
+          "fallback_rate": 1.0,
+          "ack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "nack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "reasons": {
+            "LOW_CONFIDENCE": 3000
+          }
+        },
+        "sinr_sentinel_minus999": {
+          "fallback_rate": 0.0,
+          "ack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "nack": {
+            "issued": 3000,
+            "wrong": 1410
+          },
+          "reasons": {
+            "EARLY_NACK": 3000
+          }
+        }
+      },
+      "drift": {
+        "decoder_upgrade_logit_plus2": {
+          "breaches_abort_rate": true,
+          "unmonitored": {
+            "ack": {
+              "issued": 160,
+              "wrong": 1
+            },
+            "nack": {
+              "issued": 3019,
+              "wrong": 1327
+            }
+          },
+          "monitored": {
+            "ack": {
+              "issued": 160,
+              "wrong": 1
+            },
+            "nack": {
+              "issued": 3019,
+              "wrong": 1327
+            },
+            "breaker_opened_after_blocks": null
+          }
+        },
+        "silent_impairment_logit_minus2": {
+          "breaches_abort_rate": true,
+          "unmonitored": {
+            "ack": {
+              "issued": 168,
+              "wrong": 35
+            },
+            "nack": {
+              "issued": 2985,
+              "wrong": 60
+            }
+          },
+          "monitored": {
+            "ack": {
+              "issued": 168,
+              "wrong": 35
+            },
+            "nack": {
+              "issued": 2985,
+              "wrong": 60
+            },
+            "breaker_opened_after_blocks": null
+          }
+        }
+      }
+    },
+    "hardened": {
+      "models": 5,
+      "temperature": 0.9926465151471835,
+      "ack_threshold": 0.95,
+      "nack_threshold": 0.56,
+      "calibration": {
+        "samples": 6000,
+        "nll": 0.4881759068686088,
+        "brier": 0.1608523060865211,
+        "ece": 0.019306319740811644,
+        "accuracy": 0.7643333333333333
+      },
+      "slice_ece": {
+        "cell_edge_sinr_below_5db": 0.019983115354307718,
+        "high_mobility_doppler_above_350hz": 0.02438375030514935,
+        "high_mcs_20_or_more": 0.03014879590486638,
+        "retransmission_rv_above_0": 0.018392487512095046
+      },
+      "coverage_sweep": [
+        {
+          "expected": 0.8,
+          "coverage": 0.7983333333333333,
+          "decisive_fraction": 0.9228333333333333
+        },
+        {
+          "expected": 0.81,
+          "coverage": 0.81,
+          "decisive_fraction": 0.8961666666666667
+        },
+        {
+          "expected": 0.82,
+          "coverage": 0.8196666666666667,
+          "decisive_fraction": 0.8718333333333333
+        },
+        {
+          "expected": 0.83,
+          "coverage": 0.8295,
+          "decisive_fraction": 0.8483333333333334
+        },
+        {
+          "expected": 0.84,
+          "coverage": 0.8428333333333333,
+          "decisive_fraction": 0.82
+        },
+        {
+          "expected": 0.85,
+          "coverage": 0.8513333333333334,
+          "decisive_fraction": 0.7965
+        },
+        {
+          "expected": 0.86,
+          "coverage": 0.8625,
+          "decisive_fraction": 0.7695
+        },
+        {
+          "expected": 0.87,
+          "coverage": 0.8745,
+          "decisive_fraction": 0.742
+        },
+        {
+          "expected": 0.88,
+          "coverage": 0.885,
+          "decisive_fraction": 0.7148333333333333
+        },
+        {
+          "expected": 0.89,
+          "coverage": 0.894,
+          "decisive_fraction": 0.6828333333333333
+        },
+        {
+          "expected": 0.9,
+          "coverage": 0.9036666666666666,
+          "decisive_fraction": 0.6483333333333333
+        },
+        {
+          "expected": 0.91,
+          "coverage": 0.9135,
+          "decisive_fraction": 0.6155
+        },
+        {
+          "expected": 0.92,
+          "coverage": 0.9228333333333333,
+          "decisive_fraction": 0.581
+        },
+        {
+          "expected": 0.93,
+          "coverage": 0.934,
+          "decisive_fraction": 0.5401666666666667
+        },
+        {
+          "expected": 0.94,
+          "coverage": 0.9475,
+          "decisive_fraction": 0.49083333333333334
+        },
+        {
+          "expected": 0.95,
+          "coverage": 0.9561666666666667,
+          "decisive_fraction": 0.44383333333333336
+        },
+        {
+          "expected": 0.96,
+          "coverage": 0.9636666666666667,
+          "decisive_fraction": 0.3938333333333333
+        },
+        {
+          "expected": 0.97,
+          "coverage": 0.9726666666666667,
+          "decisive_fraction": 0.334
+        },
+        {
+          "expected": 0.98,
+          "coverage": 0.983,
+          "decisive_fraction": 0.26416666666666666
+        },
+        {
+          "expected": 0.99,
+          "coverage": 0.9913333333333333,
+          "decisive_fraction": 0.17116666666666666
+        }
+      ],
+      "certification_decisions": {
+        "ack": {
+          "issued": 1458,
+          "wrong": 57
+        },
+        "nack": {
+          "issued": 47007,
+          "wrong": 9161
+        }
+      },
+      "evaluation_decisions": {
+        "ack": {
+          "issued": 72,
+          "wrong": 4
+        },
+        "nack": {
+          "issued": 2829,
+          "wrong": 558
+        },
+        "fallback": 3099,
+        "reasons": {
+          "EARLY_NACK": 2829,
+          "LOW_CONFIDENCE": 2979,
+          "EARLY_ACK": 72,
+          "ENSEMBLE_DISAGREEMENT": 62,
+          "JOINT_ANOMALY": 58
+        }
+      },
+      "abnormal": {
+        "high_mobility_doppler_800_1500hz": {
+          "fallback_rate": 1.0,
+          "ack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "nack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "reasons": {
+            "OUT_OF_ENVELOPE": 3000
+          }
+        },
+        "deep_fade_sinr_minus20_minus8db": {
+          "fallback_rate": 1.0,
+          "ack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "nack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "reasons": {
+            "OUT_OF_ENVELOPE": 3000
+          }
+        },
+        "stuck_cqi_mcs_report": {
+          "fallback_rate": 1.0,
+          "ack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "nack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "reasons": {
+            "JOINT_ANOMALY": 3000
+          }
+        },
+        "missing_feature_nan": {
+          "fallback_rate": 1.0,
+          "ack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "nack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "reasons": {
+            "INVALID_INPUT": 3000
+          }
+        },
+        "sinr_sentinel_minus999": {
+          "fallback_rate": 1.0,
+          "ack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "nack": {
+            "issued": 0,
+            "wrong": 0
+          },
+          "reasons": {
+            "OUT_OF_ENVELOPE": 3000
+          }
+        }
+      },
+      "drift": {
+        "decoder_upgrade_logit_plus2": {
+          "breaches_abort_rate": true,
+          "unmonitored": {
+            "ack": {
+              "issued": 165,
+              "wrong": 1
+            },
+            "nack": {
+              "issued": 5616,
+              "wrong": 3361
+            }
+          },
+          "monitored": {
+            "ack": {
+              "issued": 1,
+              "wrong": 0
+            },
+            "nack": {
+              "issued": 51,
+              "wrong": 28
+            },
+            "breaker_opened_after_blocks": 100
+          }
+        },
+        "silent_impairment_logit_minus2": {
+          "breaches_abort_rate": true,
+          "unmonitored": {
+            "ack": {
+              "issued": 163,
+              "wrong": 39
+            },
+            "nack": {
+              "issued": 5582,
+              "wrong": 209
+            }
+          },
+          "monitored": {
+            "ack": {
+              "issued": 16,
+              "wrong": 6
+            },
+            "nack": {
+              "issued": 600,
+              "wrong": 23
+            },
+            "breaker_opened_after_blocks": 1300
+          }
+        }
+      }
+    }
+  },
+  "hardening": {
+    "certification_split": {
+      "seed": 1004,
+      "samples": 100000
+    },
+    "certified_thresholds": {
+      "ack": {
+        "threshold": 0.95,
+        "selected": 1458,
+        "errors": 57,
+        "upper_bound": 0.04850757958881584
+      },
+      "nack": {
+        "threshold": 0.56,
+        "selected": 47007,
+        "errors": 9161,
+        "upper_bound": 0.1979155389814647
+      }
+    },
+    "abort_rates": {
+      "ack": 0.07500000000000001,
+      "nack": 0.30000000000000004
+    },
+    "guard_distance_limit": 17.084514620953414,
+    "ensemble_disagreement_limit": 0.05312278538824167,
+    "risk_coverage": [
+      {
+        "decision": "ack",
+        "target_error_rate": 0.01,
+        "threshold": null,
+        "selected": 0,
+        "errors": 0,
+        "upper_bound": 0.0,
+        "evaluation_fraction": 0.0,
+        "evaluation_error_rate": null
+      },
+      {
+        "decision": "nack",
+        "target_error_rate": 0.01,
+        "threshold": null,
+        "selected": 0,
+        "errors": 0,
+        "upper_bound": 0.0,
+        "evaluation_fraction": 0.0,
+        "evaluation_error_rate": null
+      },
+      {
+        "decision": "ack",
+        "target_error_rate": 0.02,
+        "threshold": null,
+        "selected": 0,
+        "errors": 0,
+        "upper_bound": 0.0,
+        "evaluation_fraction": 0.0,
+        "evaluation_error_rate": null
+      },
+      {
+        "decision": "nack",
+        "target_error_rate": 0.02,
+        "threshold": null,
+        "selected": 0,
+        "errors": 0,
+        "upper_bound": 0.0,
+        "evaluation_fraction": 0.0,
+        "evaluation_error_rate": null
+      },
+      {
+        "decision": "ack",
+        "target_error_rate": 0.05,
+        "threshold": 0.95,
+        "selected": 1458,
+        "errors": 57,
+        "upper_bound": 0.04850757958881584,
+        "evaluation_fraction": 0.012,
+        "evaluation_error_rate": 0.05555555555555555
+      },
+      {
+        "decision": "nack",
+        "target_error_rate": 0.05,
+        "threshold": 0.94,
+        "selected": 4935,
+        "errors": 210,
+        "upper_bound": 0.04758567955882109,
+        "evaluation_fraction": 0.05483333333333333,
+        "evaluation_error_rate": 0.02127659574468085
+      },
+      {
+        "decision": "ack",
+        "target_error_rate": 0.1,
+        "threshold": 0.86,
+        "selected": 12888,
+        "errors": 1191,
+        "upper_bound": 0.09671480195715623,
+        "evaluation_fraction": 0.12416666666666666,
+        "evaluation_error_rate": 0.08993288590604027
+      },
+      {
+        "decision": "nack",
+        "target_error_rate": 0.1,
+        "threshold": 0.83,
+        "selected": 21492,
+        "errors": 2001,
+        "upper_bound": 0.09642877272743619,
+        "evaluation_fraction": 0.21983333333333333,
+        "evaluation_error_rate": 0.08112206216830932
+      },
+      {
+        "decision": "ack",
+        "target_error_rate": 0.2,
+        "threshold": 0.65,
+        "selected": 35042,
+        "errors": 6778,
+        "upper_bound": 0.19692868862530138,
+        "evaluation_fraction": 0.3428333333333333,
+        "evaluation_error_rate": 0.19105493437044238
+      },
+      {
+        "decision": "nack",
+        "target_error_rate": 0.2,
+        "threshold": 0.56,
+        "selected": 47007,
+        "errors": 9161,
+        "upper_bound": 0.1979155389814647,
+        "evaluation_fraction": 0.4715,
+        "evaluation_error_rate": 0.19724284199363734
+      }
+    ]
+  },
+  "sha256": {
+    "data/synthetic_harq.npz": "6cfedb3f951e82d7fe033acd13d236c7c2286f168b428bb05768d3735ac9410b",
+    "models/synthetic_harq_base.keras": "4a05db142bbbac58836268cc9c9a9a0d2393ab2013ddaad6d1000d57c242d02b",
+    "models/early_harq_du.tflite": "37141862bbb80804f0d8dffb8f8427a7c70e8ed2d37c59f86985a3126f7ad539",
+    "models/vv_ensemble/member_3001.keras": "f69b242f1dc258762cce30cbd9720297c855aafdb43135043233f8b1e751c5fc",
+    "models/vv_ensemble/member_3002.keras": "21fb0c7f5d45e71a3a7df922f631929697d393c460afa8f7a892b0de20453ea8",
+    "models/vv_ensemble/member_3003.keras": "42e5c97c10f7e6f03dde90e514065eef8021a145601795fd70f1e7fcfbb5df09",
+    "models/vv_ensemble/member_3004.keras": "c63c049474f7d46db1aea2a254c5d80531b86c196ecd9f7985fb709e7917f083",
+    "src/vv/acceptance_criteria.json": "d452b67f9f70bf199faa7b68a907ff11f3e83ace6d02a9e08b032603998f0d59"
+  },
+  "versions": {
+    "tensorflow": "2.16.2",
+    "numpy": "1.26.4"
+  }
+}
