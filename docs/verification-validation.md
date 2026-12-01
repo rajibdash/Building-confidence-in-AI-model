@@ -9,6 +9,8 @@ and existing artifacts are read, never rewritten. Results are in
 
 ## What the repository documents ask for
 
+Notes on each document are in [document-analysis.md](document-analysis.md).
+
 | Source | Requirement taken from it | Where it is implemented |
 | --- | --- | --- |
 | README playbook 1 and 8 | Predeclare envelope and pass criteria; absent evidence is a coverage gap, not a pass | `src/vv/acceptance_criteria.json`; `GAP` verdicts |
@@ -49,9 +51,12 @@ Data roles are kept apart: training split for fitting, calibration split for
 temperature, an independent **certification split** (repository generator,
 seed 1004, 100,000 samples) for guard limits, conformal quantiles and
 threshold certificates, and the **locked test split** for the final check.
-While the code was being developed it was run only on a development split
-(`--eval-seed 1999`); the test split was evaluated after the criteria were
-fixed.
+While the code was being developed, the evaluation gates were run only on a
+development split (`--eval-seed 1999`, recorded in
+[vv-dev-split-results.md](vv-dev-split-results.md)); they were run on the test
+split after the criteria were fixed. Gates V1–V4 are the exception: they
+re-check numbers already recorded for the test split, so they read it in every
+run.
 
 The inherited thresholds imply tolerated error rates of 5% for early ACKs and
 20% for early NACKs. A threshold is certified when the exact 95% upper bound
@@ -61,11 +66,13 @@ failure. The test split must then not contradict the certificate (exact lower
 bound). The breaker opens when the 99.9% lower bound over the last 400
 decisions of a type exceeds 1.5 times the tolerated rate.
 
-One criterion changed during development, before the test split was used. A
-bootstrap upper bound on 10-bin ECE has a noise floor near 0.025 at 6,000
-samples, so a perfectly calibrated model would fail a 0.03 limit in 3–5% of
-draws. Calibration is therefore certified on the certification split (A1) and
-the test split is a non-contradiction check (A1b), as for the risk gates.
+One criterion changed during development, before the evaluation gates were run
+on the test split. A bootstrap upper bound on 10-bin ECE has a noise floor near
+0.025 at 6,000 samples, so a perfectly calibrated model would fail a 0.03 limit
+in 3–5% of draws ([vv-ece-noise-floor.md](vv-ece-noise-floor.md), from
+`src/check_ece_noise_floor.py`). Calibration is therefore certified on the
+certification split (A1) and the test split is a non-contradiction check
+(A1b), as for the risk gates.
 
 ## Reproduce
 
