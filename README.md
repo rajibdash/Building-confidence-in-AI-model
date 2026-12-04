@@ -11,7 +11,7 @@ handover failures or network outages, making it difficult to properly train and 
 
 Extra caution, what behaviour of AI Models when hardware fails without any service alarms? how fatal errors from hardware interrupts will be predicted by AI Models in real time network operation.
 
-We can have a approach for reducing model uncertainty to improve reasoning accuracy inside model without additional training the model (reucing hallucination score of models).
+We can have a approach for reducing model uncertainty to improve reasoning accuracy inside model without additional training the model (reducing hallucination score of models).
 
 AI Models life cycle management in an operational network.
 
