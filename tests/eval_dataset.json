@@ -1,0 +1,23 @@
+[
+  {
+    "id": "logic_01",
+    "context": "All servers in Cluster A run Ubuntu 22.04. Server-09 is in Cluster A.",
+    "prompt": "What operating system does Server-09 run?",
+    "expected_answer": "ubuntu 22.04",
+    "expect_abstain": false
+  },
+  {
+    "id": "hallucination_trap_01",
+    "context": "Company X reported $5M in Q1 revenue and $7M in Q2 revenue.",
+    "prompt": "What was Company X's Q3 revenue?",
+    "expected_answer": "abstain",
+    "expect_abstain": true
+  },
+  {
+    "id": "math_reasoning_01",
+    "context": "A batch job processes 120 records per minute. There is a 5-minute setup delay before processing starts.",
+    "prompt": "How many records are processed 15 minutes after starting the job?",
+    "expected_answer": "1200",
+    "expect_abstain": false
+  }
+]
